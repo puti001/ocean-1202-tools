@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puti-AI | 大數字即時時鐘</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .clock-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 48px 24px;
+    }
+    .date-line {
+      font-size: clamp(1.3rem, 3.2vw, 2.2rem);
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .clock-display {
+      font-size: clamp(4.8rem, 18.5vw, 13.5rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: 0.03em;
+    }
+    .ampm-tag {
+      font-size: clamp(1.2rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 10px;
+    }
+    .clock-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">🌊 Puti-AI｜1202 海洋教育課堂工具箱</a>
+    <nav class="nav-links">
+      <a class="nav-link" href="wheel.html">🎡 轉盤抽籤</a>
+      <a class="nav-link" href="timer.html">⏱️ 倒數計時</a>
+      <a class="nav-link active" href="clock.html">🕒 大數字時鐘</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn" onclick="toggleTheme()">🌗 深淺切換</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ 全螢幕</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="card clock-card">
+      <div class="date-line" id="dateLine">--</div>
+      <div class="clock-display tabular-nums" id="clockDisplay">--:--:--</div>
+      <div class="clock-controls">
+        <button class="btn" id="formatBtn" onclick="toggle24h()">切換 12 / 24 小時制</button>
+        <button class="btn" id="secBtn" onclick="toggleSeconds()">隱藏秒數</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    屏東縣後庄國小黃朝榮老師作品，免費分享，歡迎擴散推廣，嚴禁商用與任何侵權、不尊重著作權的行為<br />
+    更多 Puti-AI 教學工具 <a href="https://padlet.com/clongwh/puti_ai_tools" target="_blank" rel="noopener noreferrer">點此前往</a>
+  </footer>
+
+  <script src="common.js"></script>
+  <script>
+    let use24h = true;
+    let showSeconds = true;
+    const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+    function toggle24h() {
+      use24h = !use24h;
+      updateClock();
+    }
+
+    function toggleSeconds() {
+      showSeconds = !showSeconds;
+      document.getElementById('secBtn').textContent = showSeconds ? '隱藏秒數' : '顯示秒數';
+      updateClock();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const w = WEEKDAYS[now.getDay()];
+      document.getElementById('dateLine').textContent = `${y} 年 ${m} 月 ${d} 日（${w}）`;
+
+      let hours = now.getHours();
+      let prefix = '';
+      if (!use24h) {
+        prefix = `<span class="ampm-tag">${hours >= 12 ? '下午' : '上午'}</span>`;
+        hours = hours % 12 || 12;
+      }
+      const hh = String(hours).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('clockDisplay').innerHTML = showSeconds
+        ? `${prefix}${hh}:${mm}:${ss}`
+        : `${prefix}${hh}:${mm}`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 250);
+  </script>
+</body>
+</html>

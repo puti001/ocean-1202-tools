@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puti-AI | 1202 海洋教育課堂控場工具箱</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .hero { text-align: center; margin-bottom: 28px; }
+    .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); margin: 0 0 8px; }
+    .hero p { color: var(--muted); margin: 0; font-size: 1.05rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .tool-card {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+    .tool-icon { font-size: 2.5rem; }
+    .tool-title { font-size: 1.3rem; font-weight: 800; margin: 0; }
+    .tool-desc { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin: 0; flex: 1; }
+    .tool-cta { font-weight: 700; color: var(--accent); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">🌊 Puti-AI｜1202 海洋教育課堂工具箱</a>
+    <nav class="nav-links">
+      <a class="nav-link" href="wheel.html">🎡 轉盤抽籤</a>
+      <a class="nav-link" href="timer.html">⏱️ 倒數計時</a>
+      <a class="nav-link" href="clock.html">🕒 大數字時鐘</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn" onclick="toggleTheme()">🌗 深淺切換</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ 全螢幕</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="hero">
+      <h1>1202 海洋教育｜課堂控場工具箱</h1>
+      <p>專為 5 組（國・社・自・數・英）共備工作坊打造，投影即用</p>
+    </div>
+
+    <div class="grid">
+      <a class="card tool-card" href="wheel.html">
+        <div class="tool-icon">🎡</div>
+        <h2 class="tool-title">同色系 5 組轉盤抽籤</h2>
+        <p class="tool-desc">內建與 Padlet 沙盒完全對應的 5 科同色系轉盤（黃國語、粉社會、綠自然、藍數學、紫英語），支援不重複抽取與自訂名單。</p>
+        <div class="tool-cta">開啟轉盤抽籤 ➔</div>
+      </a>
+
+      <a class="card tool-card" href="timer.html">
+        <div class="tool-icon">⏱️</div>
+        <h2 class="tool-title">大數字倒數計時器</h2>
+        <p class="tool-desc">大字體投影專用！提供一鍵 5 分、10 分、15 分、3 分、12 分、30 分與自訂時間，結束附帶響鈴與視覺提醒。</p>
+        <div class="tool-cta">開啟倒數計時 ➔</div>
+      </a>
+
+      <a class="card tool-card" href="clock.html">
+        <div class="tool-icon">🕒</div>
+        <h2 class="tool-title">大數字即時時鐘</h2>
+        <p class="tool-desc">全螢幕超高對比數位時鐘與台灣日期星期顯示，支援 12/24 小時制與隱藏秒數，方便研習控時。</p>
+        <div class="tool-cta">開啟即時時鐘 ➔</div>
+      </a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    屏東縣後庄國小黃朝榮老師作品，免費分享，歡迎擴散推廣，嚴禁商用與任何侵權、不尊重著作權的行為<br />
+    更多 Puti-AI 教學工具 <a href="https://padlet.com/clongwh/puti_ai_tools" target="_blank" rel="noopener noreferrer">點此前往</a>
+  </footer>
+  <script src="common.js"></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puti-AI | 大數字倒數計時器</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .timer-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    .timer-display {
+      font-size: clamp(4.8rem, 19vw, 13.5rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      margin: 8px 0;
+      transition: color 0.2s;
+    }
+    .timer-display.warning { color: #f59e0b; }
+    .timer-display.times-up {
+      color: #ef4444;
+      animation: pulse 0.7s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+    .progress-track {
+      width: 100%;
+      max-width: 720px;
+      height: 14px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.25s linear, background-color 0.25s;
+    }
+    .presets-row, .actions-row, .custom-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+    }
+    .preset-btn {
+      font-size: 1.05rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+    }
+    .action-big {
+      font-size: 1.2rem;
+      padding: 14px 32px;
+      border-radius: 16px;
+    }
+    .custom-input {
+      width: 78px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">🌊 Puti-AI｜1202 海洋教育課堂工具箱</a>
+    <nav class="nav-links">
+      <a class="nav-link" href="wheel.html">🎡 轉盤抽籤</a>
+      <a class="nav-link active" href="timer.html">⏱️ 倒數計時</a>
+      <a class="nav-link" href="clock.html">🕒 大數字時鐘</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn" id="muteBtn" onclick="toggleMute()">🔊 響鈴開</button>
+      <button class="btn" onclick="toggleTheme()">🌗 深淺切換</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ 全螢幕</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="card timer-card">
+      <div class="presets-row">
+        <button class="btn preset-btn" onclick="setMinutes(3)">3 分（發表）</button>
+        <button class="btn preset-btn btn-primary" onclick="setMinutes(5)">5 分</button>
+        <button class="btn preset-btn btn-primary" onclick="setMinutes(10)">10 分</button>
+        <button class="btn preset-btn btn-primary" onclick="setMinutes(15)">15 分</button>
+        <button class="btn preset-btn" onclick="setMinutes(12)">12 分（討論）</button>
+        <button class="btn preset-btn" onclick="setMinutes(30)">30 分（實作）</button>
+      </div>
+
+      <div class="timer-display tabular-nums" id="display">05:00</div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary action-big" id="startBtn" onclick="toggleTimer()">▶ 開始</button>
+        <button class="btn action-big" onclick="addMinute()">＋1 分</button>
+        <button class="btn action-big" onclick="resetTimer()">↺ 重置</button>
+      </div>
+
+      <div class="custom-row">
+        <span style="font-weight: 700; color: var(--muted);">自訂時間：</span>
+        <input type="number" id="customMin" class="custom-input" min="0" max="180" value="5" /> 分
+        <input type="number" id="customSec" class="custom-input" min="0" max="59" value="0" /> 秒
+        <button class="btn" onclick="applyCustom()">套用</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    屏東縣後庄國小黃朝榮老師作品，免費分享，歡迎擴散推廣，嚴禁商用與任何侵權、不尊重著作權的行為<br />
+    更多 Puti-AI 教學工具 <a href="https://padlet.com/clongwh/puti_ai_tools" target="_blank" rel="noopener noreferrer">點此前往</a>
+  </footer>
+
+  <script src="common.js"></script>
+  <script>
+    let totalSeconds = 5 * 60;
+    let remainingSeconds = totalSeconds;
+    let intervalId = null;
+    let isMuted = false;
+
+    const display = document.getElementById('display');
+    const progressBar = document.getElementById('progressBar');
+    const startBtn = document.getElementById('startBtn');
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteBtn').textContent = isMuted ? '🔇 靜音' : '🔊 響鈴開';
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function render() {
+      display.textContent = formatTime(remainingSeconds);
+      const pct = totalSeconds > 0 ? (remainingSeconds / totalSeconds) * 100 : 0;
+      progressBar.style.width = `${pct}%`;
+
+      display.classList.remove('warning', 'times-up');
+      if (remainingSeconds === 0) {
+        display.classList.add('times-up');
+        progressBar.style.backgroundColor = '#ef4444';
+      } else if (remainingSeconds <= 30 && totalSeconds > 30) {
+        display.classList.add('warning');
+        progressBar.style.backgroundColor = '#f59e0b';
+      } else {
+        progressBar.style.backgroundColor = 'var(--accent)';
+      }
+    }
+
+    function pauseTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      startBtn.textContent = '▶ 開始';
+    }
+
+    function toggleTimer() {
+      window.getAudioCtx();
+      if (intervalId) {
+        pauseTimer();
+        return;
+      }
+      if (remainingSeconds <= 0) {
+        remainingSeconds = totalSeconds;
+      }
+      startBtn.textContent = '⏸ 暫停';
+      intervalId = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          render();
+          if (remainingSeconds === 0) {
+            pauseTimer();
+            if (!isMuted) {
+              window.playFanfare();
+              setTimeout(() => !isMuted && window.playFanfare(), 700);
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function setMinutes(mins) {
+      pauseTimer();
+      totalSeconds = mins * 60;
+      remainingSeconds = totalSeconds;
+      document.getElementById('customMin').value = mins;
+      document.getElementById('customSec').value = 0;
+      render();
+    }
+
+    function applyCustom() {
+      const m = Math.max(0, parseInt(document.getElementById('customMin').value || '0', 10));
+      const s = Math.min(59, Math.max(0, parseInt(document.getElementById('customSec').value || '0', 10)));
+      const sec = m * 60 + s;
+      if (sec <= 0) return;
+      pauseTimer();
+      totalSeconds = sec;
+      remainingSeconds = sec;
+      render();
+    }
+
+    function addMinute() {
+      totalSeconds += 60;
+      remainingSeconds += 60;
+      render();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      remainingSeconds = totalSeconds;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
